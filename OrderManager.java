@@ -120,6 +120,11 @@ public void updateOrderCompletion(int orderID, boolean newCompletionStatus)
     else
     {
         order.setIsCompleted(false);
+          //This adds order back to active order if previously completed
+        if (!activeOrders.contains(order))
+          {
+                activeOrders.add(order);
+          }    
     }
     
 }
