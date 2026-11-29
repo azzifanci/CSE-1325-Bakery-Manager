@@ -131,9 +131,9 @@ public class CustomerManager
         // Write order data comma-separated to the text file
         writer.println(customer.getCustomerID() + " | " 
             + customer.getName() + " | " 
-            + customer.getAddress() + " | " 
+            + customer.getEmailAddress() + " | " 
             + customer.getPhoneNumber() + " | " 
-            + customer.getEmailAddress());
+            + customer.getAddress());
     }
     writer.close();
 }
