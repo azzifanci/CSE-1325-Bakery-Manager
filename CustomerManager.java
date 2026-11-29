@@ -13,7 +13,7 @@ public class CustomerManager
     // =========================================================
     // FR-9: Create Customer
     // ========================================================= 
-    public Customer createCustomer(String name, String address, String phoneNumber, String emailAddress)
+    public Customer createCustomer(String name,String emailAddress, String phoneNumber,String address )
     {
         //Exception when field is null or contains 0 characters 
         if(name == null || name.isBlank())
