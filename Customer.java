@@ -86,9 +86,9 @@ public class Customer
     {
         return "CustomerID: " + this.customerID + 
         "\nName: "+ this.name+ " " + 
-        "\nAddress: " + this.address + 
-        "\nPhone Number: " + this.phoneNumber + 
         "\nEmail Address:  "+ this.emailAddress + 
+        "\nPhone Number: " + this.phoneNumber + 
+        "\nAddress: " + this.address +
         "\n------------------------------------------------------------------------------\n";
     }
 }
