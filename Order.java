@@ -3,10 +3,10 @@ import java.util.Arrays;
 public class Order {
     private int orderID;
     private int orderCustomerID;
-    private Items[] items; //Same here
-    private int[] quantity; //Go back and ask about this
+    private Items[] items; 
+    private int[] quantity;
+    private boolean isCompleted; 
     private boolean isDelivery;
-    private boolean isCompleted;
     private LocalDateTime submissionTime;
 
     //Parameterized Constructor

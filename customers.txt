@@ -1,2 +1,3 @@
-100 |        Jacquelyn        |        jb@gmail.com        |        8171234567        |        123 Apple Street
-101 |        Dylan        |        dt@yahoo.com        |        2141234567        |        123 UTA Drive
+100 |             Jacquelyn             |             123 Apple Street   |             8171234567             |             jb@gmail.com          
+101 |             Dylan             |             123 UTA Drive   |             2141234567             |             dt@yahoo.com          
+

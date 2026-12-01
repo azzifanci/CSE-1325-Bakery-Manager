@@ -85,9 +85,6 @@ public class CustomerManager
                 System.out.println(message + " your order #" + order.getOrderID() + " has been completed and is awaiting to be picked up.");
             }
         }
-    else{
-        System.out.println(message + " your order #" + order.getOrderID() + " is currently being prepared.");
-    }
     }
 
     // =========================================================

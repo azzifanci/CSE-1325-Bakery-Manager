@@ -111,27 +111,19 @@ public void updateOrderCompletion(int orderID, boolean newCompletionStatus)
     {
         System.out.println("Order " + orderID + " has been canceled and cannot be updated.");
     } 
+
+    boolean wasCompleted = order.isCompleted();
+    order.setIsCompleted(newCompletionStatus);
     
-    if(newCompletionStatus)
+    if(newCompletionStatus && !wasCompleted)
     {
-        order.setIsCompleted(true);
         activeOrders.remove(order);
     }
-    else
-    {
-        order.setIsCompleted(false);
-        //Check if the order is already active
-        boolean alreadyActive = false;
 
-        for(int i = 0; i < activeOrders.getSize(); i++) {
-            if(activeOrders.get(i) == order) {
-                alreadyActive = true;
-                break;
-            }
-        }
-        if(!alreadyActive) {
-            activeOrders.add(order);
-        }
+    //If completed, but need to go back to complete. It will be moved to the end of the queue. 
+    else if (!newCompletionStatus && wasCompleted) 
+    {
+        activeOrders.add(order);
     }
     
 }
@@ -183,21 +175,6 @@ public void trackOrder(int orderID) {
     System.out.println("Customer: " + customer.getName());
     System.out.println();
 
-    String deliveryMessage = "";
-    if(order.isDelivery())
-    {
-        deliveryMessage = deliveryMessage + "Delivery";
-    }
-    else{
-        deliveryMessage = deliveryMessage + "Pickup";
-    }
-    System.out.println("Delivery Method: " + deliveryMessage);
-    
-     //Displays message whether order is canceled 
-    if(isCanceled(orderID))
-    {
-        System.out.println("Status: Order has been canceled.");
-    }
 
     int position = -1;
     for(int i=0; i<activeOrders.getSize(); i++)
@@ -210,13 +187,28 @@ public void trackOrder(int orderID) {
             break;
         }
     }
-
-    //Displays message whether order is completed or not
-    if(order.isCompleted()) {
+    
+    //Displays message whether order is canceled 
+    if(isCanceled(orderID))
+    {
         System.out.println("Status: Order has been canceled.");
+    }
+    //Displays message whether order is completed or not
+    else if(order.isCompleted()) {
+        System.out.println("Status: Order has been completed.");
         } 
     else{
             System.out.println("Status: Order is still being prepared");
+            String deliveryMessage = "";
+            if(order.isDelivery())
+            {
+                deliveryMessage = deliveryMessage + "Delivery";
+            }
+            else{
+                deliveryMessage = deliveryMessage + "Pickup";
+            }
+            System.out.println("Delivery Method: " + deliveryMessage);
+            
             if(position != -1)
             {
                 System.out.println("Priority List Position: " + position);
