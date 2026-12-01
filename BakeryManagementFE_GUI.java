@@ -522,6 +522,7 @@ public class BakeryManagementFE_GUI {
         String[] columns = {"Priority", "OrderID", "Customer ID", "Items", "Quantities", "Delivery", "Submission Time"};
         DefaultTableModel priorityTableModel = new DefaultTableModel(columns, 0);
         JTable priorityTable = new JTable(priorityTableModel);
+        JButton viewPriorityDetailsButton = new JButton("View Order Details");
 
         priorityTable.setRowHeight(25);
         priorityTable.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
@@ -549,8 +550,53 @@ public class BakeryManagementFE_GUI {
             });
         }
 
-        displayScrollPane.setColumnHeaderView(priorityTable.getTableHeader());
-        displayScrollPane.setViewportView(priorityTable);
+        viewPriorityDetailsButton.addActionListener(e -> {
+
+            int row = priorityTable.getSelectedRow();
+
+            if(row == -1) {
+                JOptionPane.showMessageDialog(frame, "Please select an order.");
+                return;
+            }
+
+            int modelRow = priorityTable.convertRowIndexToModel(row);
+
+            int orderID = (int) priorityTableModel.getValueAt(modelRow, 1);
+            Order order = orderManager.findOrderIDs(orderID);
+
+            if(order == null) {
+                JOptionPane.showMessageDialog(frame, "Order not found.");
+                return;
+            }
+
+            String message = "";
+
+            Items[] items = order.getItems();
+            int[] quantities = order.getQuantity();
+
+            for(int i = 0; i < items.length; i++) {
+                message += items[i] + " - Quantity: " + quantities[i] + "\n";
+            }
+
+            JOptionPane.showMessageDialog(
+                    frame,
+                    message,
+                    "Order " + orderID + " Details",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+        });
+
+        JPanel priorityPanel = new JPanel(new java.awt.BorderLayout());
+
+        priorityPanel.add(
+                new JScrollPane(priorityTable),
+                BorderLayout.CENTER
+        );
+
+        priorityPanel.add(viewPriorityDetailsButton, java.awt.BorderLayout.SOUTH);
+
+        displayScrollPane.setColumnHeader(null);
+        displayScrollPane.setViewportView(priorityPanel);
         statusLabel.setText("Status: Showing Order Priority table");
 
     }
