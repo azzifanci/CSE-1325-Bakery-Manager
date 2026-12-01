@@ -120,11 +120,18 @@ public void updateOrderCompletion(int orderID, boolean newCompletionStatus)
     else
     {
         order.setIsCompleted(false);
-          //This adds order back to active order if previously completed
-        if (!activeOrders.contains(order))
-          {
-                activeOrders.add(order);
-          }    
+        //Check if the order is already active
+        boolean alreadyActive = false;
+
+        for(int i = 0; i < activeOrders.getSize(); i++) {
+            if(activeOrders.get(i) == order) {
+                alreadyActive = true;
+                break;
+            }
+        }
+        if(!alreadyActive) {
+            activeOrders.add(order);
+        }
     }
     
 }
@@ -313,9 +320,25 @@ public Order findDuplicateOrder(int customerID, Items[] items, int[] quantity, b
             return existing;
         }
     }
-    return null; 
+    return null;
     
 }
+
+    public int getOrderCount() {
+        return orders.getSize();
+    }
+
+    public Order getOrderAt(int index) {
+        return orders.get(index);
+    }
+
+    public int getActiveOrderCount() {
+        return activeOrders.getSize();
+    }
+
+    public Order getActiveOrderAt(int index) {
+        return activeOrders.get(index);
+    }
 // =========================================================
 // Save + Load to Files 
 // ========================================================= 

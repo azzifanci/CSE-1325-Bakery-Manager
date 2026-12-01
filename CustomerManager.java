@@ -172,7 +172,7 @@ public class CustomerManager
             }
             
             // Re-create the order object with loaded data
-            Customer loadedCustomer = new Customer(customerID, parts[1], parts[2], parts[3], parts[4]);
+            Customer loadedCustomer = new Customer(customerID, parts[1], parts[4], parts[3], parts[2]);
             newCustomers.add(loadedCustomer);
     }
 }
@@ -188,5 +188,12 @@ public class CustomerManager
         customers = newCustomers;
         nextCustomerID = Math.max(100, maxID + 1);
 }
+    public int getCustomerCount() {
+        return customers.getSize();
+    }
+
+    public Customer getCustomerAt(int index) {
+        return customers.get(index);
+    }
 
 }

@@ -1,11 +1,13 @@
 import javax.swing.*;
 import javax.swing.border.TitledBorder;
-import java.awt.Font;
-import java.awt.GridLayout;
+import java.awt.*;
+import java.awt.event.MouseEvent;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.PrintStream;
+import javax.swing.table.DefaultTableModel;
+import java.util.Arrays;
 
 public class BakeryManagementFE_GUI {
     //Attributes
@@ -19,15 +21,19 @@ public class BakeryManagementFE_GUI {
     //Display
     private static JTextArea displayArea;
     private static JLabel statusLabel;
+    private static JScrollPane displayScrollPane;
+    private static DefaultTableModel customerTableModel;
+    private static JTable customerTable;
 
     //Print
     private static PrintStream originalOut = System.out;
     private static ByteArrayOutputStream output;
 
+
     public static void main(String[] args) {
         // JFrame
         frame = new JFrame("Bakery Management System");
-        frame.setSize(1000, 1000);
+        frame.setSize(1000, 650);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setLayout(null);
 
@@ -35,7 +41,7 @@ public class BakeryManagementFE_GUI {
         // Button Panel
         // =========================================================
         JPanel buttonPanel = new JPanel(new GridLayout (4, 2, 8, 8));
-        buttonPanel.setBounds(10, 10, 300, 950);
+        buttonPanel.setBounds(10, 10, 300, 580);
         buttonPanel.setBorder(new TitledBorder("Menu: "));
         frame.add(buttonPanel);
 
@@ -81,7 +87,7 @@ public class BakeryManagementFE_GUI {
         // Results Panel
         // =========================================================
         JPanel displayPanel = new JPanel(null);
-        displayPanel.setBounds(320, 10, 660, 950);
+        displayPanel.setBounds(320, 10, 660, 580);
         displayPanel.setBorder(new TitledBorder ("Results"));
         frame.add(displayPanel);
 
@@ -91,12 +97,12 @@ public class BakeryManagementFE_GUI {
         displayArea.setWrapStyleWord(true);
         displayArea.setFont(new Font("Inter", Font.PLAIN, 14));
 
-        JScrollPane scrollPane = new JScrollPane(displayArea);
-        scrollPane.setBounds(15, 25, 630, 880);
-        displayPanel.add(scrollPane);
+        displayScrollPane = new JScrollPane(displayArea);
+        displayScrollPane.setBounds(15, 25, 630, 510);
+        displayPanel.add(displayScrollPane);
 
         statusLabel = new JLabel("Status: Ready");
-        statusLabel.setBounds(15, 915, 630, 25);
+        statusLabel.setBounds(15, 540, 630, 25);
         displayPanel.add(statusLabel);
 
         // =========================================================
@@ -512,34 +518,138 @@ public class BakeryManagementFE_GUI {
     // =========================================================  
     private static void showPriority()
     {
-        try{
-            grabMessage();
-            orderManager.orderPriority();
-            String message = getMessage();
-            display("======================= Order Priority ========================\n" + "Priority from High to Low\n\n" + message);
-            statusLabel.setText("Status: Showing order priority list");
+
+        String[] columns = {"Priority", "OrderID", "Customer ID", "Items", "Quantities", "Delivery", "Submission Time"};
+        DefaultTableModel priorityTableModel = new DefaultTableModel(columns, 0);
+        JTable priorityTable = new JTable(priorityTableModel);
+
+        priorityTable.setRowHeight(25);
+        priorityTable.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+        priorityTable.setDefaultEditor(Object.class, null);
+
+        priorityTable.getColumnModel().getColumn(0).setPreferredWidth(80);
+        priorityTable.getColumnModel().getColumn(1).setPreferredWidth(90);
+        priorityTable.getColumnModel().getColumn(2).setPreferredWidth(110);
+        priorityTable.getColumnModel().getColumn(3).setPreferredWidth(180);
+        priorityTable.getColumnModel().getColumn(4).setPreferredWidth(110);
+        priorityTable.getColumnModel().getColumn(5).setPreferredWidth(90);
+        priorityTable.getColumnModel().getColumn(6).setPreferredWidth(180);
+
+        for(int i = 0; i < orderManager.getActiveOrderCount(); i++) {
+            Order order = orderManager.getActiveOrderAt(i);
+
+            priorityTableModel.addRow(new Object[]{
+                    i+1,
+                    order.getOrderID(),
+                    order.getCustomerID(),
+                    Arrays.toString(order.getItems()),
+                    Arrays.toString(order.getQuantity()),
+                    order.isDelivery() ? "yes" : "No",
+                    order.getSubmissionTime()
+            });
         }
-        finally
-        {
-            System.setOut(originalOut);
-        }
+
+        displayScrollPane.setColumnHeaderView(priorityTable.getTableHeader());
+        displayScrollPane.setViewportView(priorityTable);
+        statusLabel.setText("Status: Showing Order Priority table");
+
     }
     // =========================================================
     // FR-8: Order History
     // =========================================================  
     private static void showHistory()
     {
-        try{
-            grabMessage();
-            orderManager.orderHistory();
-            String message = getMessage();
-            display("=======================  Order History  ========================\n" + message);
-            statusLabel.setText("Status: Showing order history");
+        String[] columns = {"Order ID", "Customer ID", "Items", "Quantities", "Delivery", "Status", "Submission time"};
+        DefaultTableModel orderTableModel = new DefaultTableModel(columns, 0);
+        JTable orderTable = new JTable(orderTableModel);
+        JButton viewDetailsButton = new JButton("View Order Details");
+
+        orderTable.setRowHeight(25);
+        orderTable.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+        orderTable.setDefaultEditor(Object.class, null);
+
+        orderTable.getColumnModel().getColumn(0).setPreferredWidth(90);
+        orderTable.getColumnModel().getColumn(1).setPreferredWidth(110);
+        orderTable.getColumnModel().getColumn(2).setPreferredWidth(180);
+        orderTable.getColumnModel().getColumn(3).setPreferredWidth(110);
+        orderTable.getColumnModel().getColumn(4).setPreferredWidth(90);
+        orderTable.getColumnModel().getColumn(5).setPreferredWidth(130);
+        orderTable.getColumnModel().getColumn(6).setPreferredWidth(180);
+
+        for(int i = 0; i < orderManager.getOrderCount(); i++) {
+
+            Order order = orderManager.getOrderAt(i);
+            String status;
+
+            if(orderManager.isCanceled(order.getOrderID())) {
+                status = "Canceled";
+            }
+            else if(order.isCompleted()) {
+                status = "Completed";
+            }
+            else {
+                status = "Pending";
+            }
+
+            orderTableModel.addRow(new Object[]{
+                    order.getOrderID(),
+                    order.getCustomerID(),
+                    Arrays.toString(order.getItems()),
+                    Arrays.toString(order.getQuantity()),
+                    order.isDelivery() ? "yes" : "No",
+                    status,
+                    order.getSubmissionTime()
+            });
         }
-        finally
-        {
-            System.setOut(originalOut);
-        }
+
+        viewDetailsButton.addActionListener(e -> {
+
+            int row = orderTable.getSelectedRow();
+
+            if(row == -1) {
+                JOptionPane.showMessageDialog(frame, "Please select an order.");
+                return;
+            }
+
+            int modelRow = orderTable.convertRowIndexToModel(row);
+            int orderID = (int) orderTableModel.getValueAt(modelRow, 0);
+
+            Order order = orderManager.findOrderIDs(orderID);
+
+            if(order == null) {
+                JOptionPane.showMessageDialog(frame, "Order not found");
+                return;
+            }
+
+            String message = "";
+
+            Items[] items = order.getItems();
+            int[] quantities = order.getQuantity();
+
+            for(int i = 0; i < items.length; i++) {
+                message += items[i] + " - Quantity: " + quantities[i] + "\n";
+
+            }
+
+            JOptionPane.showMessageDialog(
+                    frame,
+                    message,
+                    "Order " + orderID + " Details",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+
+
+
+        });
+
+        JPanel orderHistoryPanel = new JPanel(new java.awt.BorderLayout());
+
+        orderHistoryPanel.add(new JScrollPane(orderTable), java.awt.BorderLayout.CENTER);
+        orderHistoryPanel.add(viewDetailsButton, BorderLayout.SOUTH);
+        displayScrollPane.setViewportView(orderHistoryPanel);
+        statusLabel.setText("Status: showing Order History table");
+
+
     }
 
     // =========================================================
@@ -708,16 +818,35 @@ public class BakeryManagementFE_GUI {
     // =========================================================  
     private static void showCustomerHistory()
     {
-        try
-        {
-            grabMessage();
-            customerManager.customerHistory();
-            String message= getMessage();
-            display("====================== Customer History =======================\n" + message);
-        }
-        finally {
-            System.setOut(originalOut);
-        }
+       String[] columns = {"Customer ID", "Name", "Email", "Phone", "Address"};
+
+       customerTableModel = new DefaultTableModel(columns, 0);
+       customerTable = new JTable(customerTableModel);
+
+       customerTable.setRowHeight(25);
+       customerTable.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+       customerTable.setDefaultEditor(Object.class, null);
+
+       customerTable.getColumnModel().getColumn(0).setPreferredWidth(100);
+       customerTable.getColumnModel().getColumn(1).setPreferredWidth(150);
+       customerTable.getColumnModel().getColumn(2).setPreferredWidth(220);
+       customerTable.getColumnModel().getColumn(3).setPreferredWidth(140);
+       customerTable.getColumnModel().getColumn(4).setPreferredWidth(250);
+
+       for(int i = 0; i < customerManager.getCustomerCount(); i++) {
+
+           Customer c = customerManager.getCustomerAt(i);
+           customerTableModel.addRow(new Object[]{
+                   c.getCustomerID(),
+                   c.getName(),
+                   c.getEmailAddress(),
+                   c.getPhoneNumber(),
+                   c.getAddress()
+           });
+       }
+
+       displayScrollPane.setViewportView(customerTable);
+       statusLabel.setText("Status: showing customer history table");
     }
     
     // =========================================================
@@ -725,6 +854,7 @@ public class BakeryManagementFE_GUI {
     // ========================================================= 
     private static void display(String text)
     {
+        displayScrollPane.setViewportView(displayArea);
         displayArea.setText(text);
     }
 
